@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hostel Room Booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --border: #2a2f42;
+    --accent: #f0c040;
+    --accent2: #5b8fff;
+    --text: #e8eaf0;
+    --muted: #6b7290;
+    --green: #3dd68c;
+    --red: #ff5c5c;
+    --paid-bg: #0d2a1e;
+    --paid-text: #3dd68c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 40px 24px;
+  }
+
+  /* --- HEADER --- */
+  header {
+    max-width: 960px;
+    margin: 0 auto 40px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 16px;
+  }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  header h1 span { color: var(--accent); }
+
+  .badge {
+    font-size: 0.7rem;
+    background: var(--accent);
+    color: #000;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+
+  /* --- LAYOUT --- */
+  .container { max-width: 960px; margin: 0 auto; }
+
+  /* --- FORM CARD --- */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent2);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+
+  .form-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent2);
+    margin-bottom: 18px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: 0.68rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus { border-color: var(--accent2); }
+  input::placeholder { color: var(--muted); }
+
+  /* --- BUTTONS --- */
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:hover { opacity: 0.88; }
+
+  .btn-add    { background: var(--accent); color: #000; }
+  .btn-delete { background: var(--red); color: #fff; font-size: 0.75rem; padding: 6px 12px; }
+  .btn-paid   { background: var(--green); color: #000; font-size: 0.75rem; padding: 6px 12px; }
+
+  /* --- TABLE --- */
+  .table-wrapper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+
+  .table-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-header-bar h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text);
+  }
+
+  #booking-count {
+    font-size: 0.72rem;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead tr { background: var(--surface2); }
+
+  th {
+    text-align: left;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 13px 16px;
+    font-size: 0.87rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: var(--surface2); }
+
+  .status-badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 3px 9px;
+    border-radius: 2px;
+  }
+
+  .status-pending { background: rgba(240,192,64,0.15); color: var(--accent); }
+  .status-paid    { background: var(--paid-bg); color: var(--paid-text); }
+
+  .actions { display: flex; gap: 8px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 52px 20px;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .empty-state .icon { font-size: 2rem; margin-bottom: 10px; opacity: 0.4; }
+
+  /* --- ELECTRICITY PREDICTOR --- */
+  .elec-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--green);
+    border-radius: 4px;
+    padding: 24px;
+  }
+
+  .elec-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--green);
+    margin-bottom: 18px;
+  }
+
+  .elec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: end;
+  }
+
+  .elec-result {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 14px 18px;
+  }
+
+  .elec-result .label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .elec-result .value {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--green);
+  }
+
+  .elec-note {
+    margin-top: 14px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* --- NOTIFICATION --- */
+  #notif {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 3px;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  #notif.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 680px) {
+    .form-row { grid-template-columns: 1fr 1fr; }
+    .elec-grid { grid-template-columns: 1fr; }
+    header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="notif"></div>
+
+<header>
+  <h1>Hostel<br><span>Room Booking</span></h1>
+  <div class="badge">Management System</div>
+</header>
+
+<div class="container">
+
+  <!-- ADD BOOKING FORM -->
+  <div class="form-card">
+    <h2>// New Booking</h2>
+    <div class="form-row">
+      <div class="field">
+        <label>Guest Name</label>
+        <input type="text" id="inp-name" placeholder="e.g. Riya Desai">
+      </div>
+      <div class="field">
+        <label>Room Number</label>
+        <input type="text" id="inp-room" placeholder="e.g. 204">
+      </div>
+      <div class="field">
+        <label>Check-in Date</label>
+        <input type="date" id="inp-date">
+      </div>
+      <button class="btn btn-add" onclick="addBooking()">+ Add</button>
+    </div>
+  </div>
+
+  <!-- BOOKINGS TABLE -->
+  <div class="table-wrapper">
+    <div class="table-header-bar">
+      <h2>Active Bookings</h2>
+      <span id="booking-count">0 records</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Guest Name</th>
+          <th>Room No.</th>
+          <th>Check-in Date</th>
+          <th>Payment Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="booking-body">
+        <tr>
+          <td colspan="6" class="empty-state">
+            <div class="icon">🏨</div>
+            No bookings yet. Add one above.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ELECTRICITY BILL PREDICTOR -->
+  <div class="elec-card">
+    <h2>⚡ Electricity Bill Predictor</h2>
+    <div class="elec-grid">
+      <div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Total Rooms in Hostel</label>
+          <input type="number" id="inp-total-rooms" placeholder="e.g. 20" min="1" oninput="predictBill()">
+        </div>
+        <div class="field">
+          <label>Base Monthly Bill (₹)</label>
+          <input type="number" id="inp-base-bill" placeholder="e.g. 8000" min="0" oninput="predictBill()">
+        </div>
+      </div>
+      <div>
+        <div class="elec-result">
+          <div class="label">Occupied Rooms</div>
+          <div class="value" id="out-occupied">—</div>
+        </div>
+        <div class="elec-result" style="margin-top:10px;">
+          <div class="label">Estimated Bill This Month</div>
+          <div class="value" id="out-bill">₹ —</div>
+        </div>
+      </div>
+    </div>
+    <div class="elec-note">
+      📌 Formula: <code>Bill = Base Bill × (Occupied / Total Rooms) + Fixed Overhead (₹500)</code><br>
+      Updates automatically as bookings are added or removed.
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── Data Store ──────────────────────────────────────────────
+  let bookings = [];
+  let nextId = 1;
+
+  // ── Notification ─────────────────────────────────────────────
+  function notify(msg) {
+    const el = document.getElementById('notif');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // ── Add Booking ───────────────────────────────────────────────
+  function addBooking() {
+    const name = document.getElementById('inp-name').value.trim();
+    const room = document.getElementById('inp-room').value.trim();
+    const date = document.getElementById('inp-date').value;
+
+    if (!name || !room || !date) {
+      notify('⚠ Fill in all fields!');
+      return;
+    }
+
+    // Check duplicate room
+    const occupied = bookings.find(b => b.room === room);
+    if (occupied) {
+      notify(`⚠ Room ${room} is already booked!`);
+      return;
+    }
+
+    bookings.push({ id: nextId++, name, room, date, paid: false });
+
+    document.getElementById('inp-name').value = '';
+    document.getElementById('inp-room').value = '';
+    document.getElementById('inp-date').value = '';
+
+    renderTable();
+    predictBill();
+    notify('✓ Booking added!');
+  }
+
+  // ── Delete Booking ────────────────────────────────────────────
+  function deleteBooking(id) {
+    bookings = bookings.filter(b => b.id !== id);
+    renderTable();
+    predictBill();
+    notify('🗑 Booking removed.');
+  }
+
+  // ── Mark as Paid ──────────────────────────────────────────────
+  function markPaid(id) {
+    const b = bookings.find(b => b.id === id);
+    if (b) { b.paid = true; }
+    renderTable();
+    notify('✅ Marked as Paid!');
+  }
+
+  // ── Render Table ──────────────────────────────────────────────
+  function renderTable() {
+    const tbody = document.getElementById('booking-body');
+    const countEl = document.getElementById('booking-count');
+
+    countEl.textContent = `${bookings.length} record${bookings.length !== 1 ? 's' : ''}`;
+
+    if (bookings.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="empty-state">
+            <div class="icon">🏨</div>
+            No bookings yet. Add one above.
+          </td>
+        </tr>`;
+      return;
+    }
+
+    tbody.innerHTML = bookings.map((b, i) => `
+      <tr>
+        <td style="color:var(--muted);font-size:0.75rem;">${String(i + 1).padStart(2, '0')}</td>
+        <td>${escHtml(b.name)}</td>
+        <td><strong style="color:var(--accent2);">${escHtml(b.room)}</strong></td>
+        <td>${formatDate(b.date)}</td>
+        <td>
+          <span class="status-badge ${b.paid ? 'status-paid' : 'status-pending'}">
+            ${b.paid ? '✓ Paid' : 'Pending'}
+          </span>
+        </td>
+        <td>
+          <div class="actions">
+            ${!b.paid ? `<button class="btn btn-paid" onclick="markPaid(${b.id})">Paid</button>` : ''}
+            <button class="btn btn-delete" onclick="deleteBooking(${b.id})">Delete</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  // ── Electricity Bill Predictor ────────────────────────────────
+  // Formula: Bill = BaseBill × (occupiedRooms / totalRooms) + fixedOverhead
+  // Represents variable consumption rising with occupancy + a fixed base cost.
+  function predictBill() {
+    const totalRooms = parseInt(document.getElementById('inp-total-rooms').value) || 0;
+    const baseBill   = parseFloat(document.getElementById('inp-base-bill').value) || 0;
+    const occupied   = bookings.length;
+    const fixedOverhead = 500; // ₹ fixed charges (meters, common areas, etc.)
+
+    document.getElementById('out-occupied').textContent = occupied;
+
+    if (totalRooms <= 0 || baseBill <= 0) {
+      document.getElementById('out-bill').textContent = '₹ —';
+      return;
+    }
+
+    const occupancyRatio = Math.min(occupied / totalRooms, 1);
+    const estimatedBill  = (baseBill * occupancyRatio) + fixedOverhead;
+
+    document.getElementById('out-bill').textContent =
+      '₹ ' + estimatedBill.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function formatDate(d) {
+    if (!d) return '—';
+    const [y, m, day] = d.split('-');
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${day} ${months[parseInt(m)-1]} ${y}`;
+  }
+
+  // Init
+  renderTable();
+</script>
+</body>
+</html>
